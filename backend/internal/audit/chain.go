@@ -13,7 +13,10 @@ func (c *Chain) Append(event Event) (string, error) {
 	if err := event.Validate(); err != nil {
 		return "", err
 	}
-	body, err := event.JSON()
+	if event.Detail == nil {
+		event.Detail = map[string]any{}
+	}
+	body, err := json.Marshal(event)
 	if err != nil {
 		return "", fmt.Errorf("marshal audit event: %w", err)
 	}
